@@ -1,12 +1,12 @@
 # Outlook Pushover Alerter
 
-A classic-Outlook (Windows desktop) COM add-in that watches your Inbox and sends
+A classic-Outlook (Windows desktop) COM add-in that watches the Inbox of every mailbox in your profile and sends
 a **[Pushover](https://pushover.net)** push notification whenever mail arrives
 from a sender you care about. Each watched address or domain is mapped to an
 **alert type** that decides the **message text** and the **Pushover sound** used —
 including your own **custom uploaded sounds**.
 
-Built as a VSTO C# add-in: it hooks the Inbox `ItemAdd` event, processes each new
+Built as a VSTO C# add-in: it hooks the `ItemAdd` event on every mailbox's Inbox (default account, extra Exchange mailboxes, IMAP/POP accounts like Gmail), processes each new
 mail through an engine (`PushoverAlerter`), and is driven by a **"Pushover Alerts"**
 ribbon tab.
 
@@ -35,7 +35,7 @@ ribbon tab.
 
 ## What it does
 
-When a new message lands in the Inbox, the add-in:
+When a new message lands in any mailbox's Inbox, the add-in:
 
 1. Resolves the sender's real **SMTP address** (it unwraps Exchange `EX`
    addresses to their primary SMTP address, so internal senders match too).
@@ -47,7 +47,7 @@ When a new message lands in the Inbox, the add-in:
    the **body** is the type's text followed by the actual `From:` and `Subject:`.
 
 There is also a **Rescan Unread** action that sweeps mail already sitting unread
-in the Inbox and alerts on any matching senders (read mail is skipped so a rescan
+in every mailbox's Inbox and alerts on any matching senders (read mail is skipped so a rescan
 never spams you with old messages).
 
 ---
@@ -166,7 +166,7 @@ your token and user key are correct.
   subdomain** of it (`acme.com` also matches `mail.acme.com`).
 - Matching is case-insensitive; a leading `@` on a domain entry is ignored.
 - Alerts fire as mail arrives while Outlook is open. **Rescan Unread** sweeps
-  unread mail already in the Inbox; read mail is skipped.
+  unread mail already in every mailbox's Inbox; read mail is skipped.
 - Optionally set **TargetAddresses** (settings) to only alert on mail addressed
   **to** specific addresses (semicolon-separated) — useful for shared mailboxes.
 
@@ -214,7 +214,7 @@ the **title** at 250; the add-in truncates to fit.
 |---|---|
 | `OutlookPushoverAlerter.sln` | Solution — open this in Visual Studio |
 | `OutlookPushoverAlerter.csproj` | Project (references, build config, VSTO flavor) |
-| `ThisAddIn.cs` | Add-in entry point — hooks the Inbox `ItemAdd` event, wires the ribbon |
+| `ThisAddIn.cs` | Add-in entry point — hooks `ItemAdd` on every store's Inbox (incl. stores added at runtime), wires the ribbon |
 | `ThisAddIn.Designer.cs` / `.xml` | VSTO-generated plumbing (`Globals`, base class) |
 | `PushoverAlerter.cs` | The engine: watch list, alert types, custom sounds, settings, Pushover send |
 | `Ribbon1.cs` | Ribbon button callbacks |

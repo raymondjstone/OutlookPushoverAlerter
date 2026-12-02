@@ -132,10 +132,17 @@ namespace OutlookPushoverAlerter
         /// </summary>
         public int RescanInboxUnread()
         {
-            Outlook.NameSpace ns = Globals.ThisAddIn.Application.GetNamespace("MAPI");
-            Outlook.Items items =
-                ns.GetDefaultFolder(Outlook.OlDefaultFolders.olFolderInbox).Items;
+            int sent = 0;
+            foreach (Outlook.MAPIFolder inbox in Globals.ThisAddIn.GetAllInboxes())
+            {
+                try { sent += RescanFolderUnread(inbox.Items); }
+                catch { /* one bad store shouldn't stop the rest */ }
+            }
+            return sent;
+        }
 
+        private int RescanFolderUnread(Outlook.Items items)
+        {
             int sent = 0;
             for (int i = 1; i <= items.Count; i++)
             {
